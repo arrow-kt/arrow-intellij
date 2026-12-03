@@ -5,25 +5,19 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("java")
     id("org.jetbrains.kotlin.jvm") version "2.5.0"
-    id("org.jetbrains.intellij.platform") version "2.20.1"
+    id("org.jetbrains.intellij.platform")
 }
 
 group = "io.arrow-kt"
-version = "0.3.6"
-
-repositories {
-    mavenCentral()
-    intellijPlatform {
-        defaultRepositories()
-    }
-}
+version = "0.4.0"
 
 dependencies {
     intellijPlatform {
-        intellijIdea("2026.2.3")
+        intellijIdea("2026.2.6")
         pluginVerifier()
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")
+        plugin("com.github.mr3zee.kotlinPlugins:0.5.0-262")
     }
 }
 
