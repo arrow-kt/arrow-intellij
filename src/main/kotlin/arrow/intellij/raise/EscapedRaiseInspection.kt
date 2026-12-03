@@ -27,9 +27,10 @@ import org.jetbrains.kotlin.psi.callExpressionVisitor
 class EscapedRaiseInspection: AbstractKotlinInspection() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         callExpressionVisitor visitor@{ expr ->
+            // no arguments: skip
+            if (expr.valueArguments.isEmpty()) return@visitor
+            // resolve and check the candidates
             analyze(expr) {
-                // we should be in Raise context
-                if (!inRaiseContext(expr)) return@visitor
                 // get the resolved call
                 val call = expr.resolveToCall()?.successfulCallOrNull<KaCallableMemberCall<*, *>>() ?: return@visitor
                 // start filtering out good cases
@@ -47,6 +48,8 @@ class EscapedRaiseInspection: AbstractKotlinInspection() {
                 if (namedSymbol?.isInline == true) return@visitor
                 // - if we require the Raise context, it's OK
                 if (hasContextWithClassId(RAISE_ID, call)) return@visitor
+                // - we should be in Raise context
+                if (!inRaiseContext(expr)) return@visitor
                 // - we must have an argument which captures
                 //   and for which the parameter has no Raise, nor a callsInPlace
                 val potentiallyCaptured = (call as? KaFunctionCall<*>)?.combinedArgumentMapping ?: return@visitor
@@ -81,6 +84,7 @@ class EscapedRaiseInspection: AbstractKotlinInspection() {
             // look inside the lambda, since the inferred type tells us nothing
             var somethingFound = false
             val visitor = callExpressionRecursiveVisitor loop@{ expr ->
+                if (somethingFound) return@loop
                 val call = expr.resolveToCall()?.successfulCallOrNull<KaCallableMemberCall<*, *>>() ?: return@loop
                 val containing = isClassId(RAISE_ID, call.symbol.containingDeclaration as? KaClassSymbol)
                 val param = isClassId(RAISE_ID, call.symbol.receiverParameter?.returnType)

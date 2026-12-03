@@ -30,8 +30,6 @@ class BindInspection: AbstractKotlinInspection() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         expressionVisitor visitor@{ expr ->
             analyze(expr) {
-                // we should be in Raise context
-                if (!inRaiseContext(expr)) return@visitor
                 // check depending on the diagnostic type
                 val ndHolder = NonDuplicateProblemsHolder(holder)
                 commonDiagnosticsFor(expr).forEach {
@@ -48,6 +46,8 @@ class BindInspection: AbstractKotlinInspection() {
         holder: NonDuplicateProblemsHolder
     ) {
         if (!diagnostic.factoryName.endsWith("TYPE_MISMATCH")) return
+        // we should be in Raise context
+        if (!inRaiseContext(expression)) return
 
         // check twice, as different options give better results
         // since we use a NonDuplicateProblemsHolder, we get no duplicates
@@ -57,13 +57,15 @@ class BindInspection: AbstractKotlinInspection() {
     }
 
     private fun KaSession.checkNoneApplicable(
-        expr: KtExpression,
+        expression: KtExpression,
         diagnostic: KaDiagnosticWithPsi<*>,
         holder: NonDuplicateProblemsHolder
     ) {
         if (!diagnostic.factoryName.startsWith("NONE_APPLICABLE")) return
+        // we should be in Raise context
+        if (!inRaiseContext(expression)) return
 
-        for (candidate in expr.resolveToCall()?.calls.orEmpty()) {
+        for (candidate in expression.resolveToCall()?.calls.orEmpty()) {
             if (candidate is KaFunctionCall<*>) {
                 for ((expression, parameter) in candidate.combinedArgumentMapping) {
                     checkArgument(expression, parameter.returnType, holder)

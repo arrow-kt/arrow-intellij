@@ -42,11 +42,17 @@ object RaiseCompletionProvider : CompletionProvider<CompletionParameters>() {
         context: ProcessingContext,
         results: CompletionResultSet,
     ) {
+        // only check those that match the prefix
+        val matchingKnownRaiseFunctions = knownRaiseFunctions.filterKeys { results.prefixMatcher.prefixMatches(it) }
+        if (matchingKnownRaiseFunctions.isEmpty()) return
+
         val parent = parameters.position.parentOfType<KtExpression>() ?: return
         analyze(parent) {
-            if (!inRaiseContext(parent)) return
-            val isRaiseAccumulateContext = inRaiseAccumulateContext(parent)
-            for ((function, info) in knownRaiseFunctions) {
+            // pre-compute scopeContext instead of doing it twice
+            val scopeContext = parent.containingKtFile.scopeContext(parent)
+            if (!inRaiseContext(parent, scopeContext)) return
+            val isRaiseAccumulateContext = inRaiseAccumulateContext(parent, scopeContext)
+            for ([function, info] in matchingKnownRaiseFunctions) {
                 val tailText = when (info) {
                     is Same -> info.info
                     is Two -> if (isRaiseAccumulateContext) info.accumulate else info.simple

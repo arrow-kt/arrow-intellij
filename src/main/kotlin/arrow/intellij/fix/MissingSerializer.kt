@@ -9,6 +9,7 @@ import com.intellij.codeInspection.ProblemHighlightType
 import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElementVisitor
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.components.KaDiagnosticCheckerFilter
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.inspections.AbstractKotlinInspection
@@ -18,16 +19,18 @@ import org.jetbrains.kotlin.psi.KtTypeElement
 import org.jetbrains.kotlin.psi.parameterVisitor
 
 class MissingSerializer: AbstractKotlinInspection() {
+    @OptIn(KaExperimentalApi::class)
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         parameterVisitor visitor@{ parameter ->
+            val typeReference = parameter.typeReference ?: return@visitor
             analyze(parameter) {
-                val typeReference = parameter.typeReference ?: return@visitor
-                val allDiagnostics = parameter.containingKtFile.collectDiagnostics(KaDiagnosticCheckerFilter.ONLY_COMMON_CHECKERS)
-                val hasMissingSerializer = allDiagnostics.any {
-                    it.factoryName == "SERIALIZER_NOT_FOUND" && typeReference.textRange in it.textRanges
-                }
+                val hasMissingSerializer =
+                    typeReference.directDiagnostics(KaDiagnosticCheckerFilter.ONLY_COMMON_CHECKERS)
+                        .any { it.factoryName == "SERIALIZER_NOT_FOUND" }
+                if (!hasMissingSerializer) return@visitor
+
                 val type = typeReference.type
-                if (!hasMissingSerializer || !isClassTypeFrom(type, SERIALIZABLE_TYPES)) return@visitor
+                if (!isClassTypeFrom(type, SERIALIZABLE_TYPES)) return@visitor
 
                 val simpleName = type.simpleName ?: "??"
                 holder.registerProblem(

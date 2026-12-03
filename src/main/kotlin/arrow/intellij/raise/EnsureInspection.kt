@@ -1,7 +1,6 @@
 package arrow.intellij.raise
 
 import arrow.intellij.addImportIfMissing
-import arrow.intellij.inRaiseContext
 import com.intellij.codeInspection.LocalQuickFix
 import com.intellij.codeInspection.ProblemDescriptor
 import com.intellij.codeInspection.ProblemHighlightType
@@ -43,13 +42,15 @@ class EnsureInspection: AbstractKotlinInspection() {
             analyze(expression) {
                 val singleThenExpression = expression.then?.singleBlockExpression()
                 val singleElseExpression = expression.`else`?.singleBlockExpression()
+
                 // we should be in Raise context
-                if (!inRaiseContext(expression)) return@visitor
+                // note: remove because this is useless, if we find a call to 'raise' we necessarily must be in this situation
+                // if (!inRaiseContext(expression)) return@visitor
 
                 // check that we have a 'raise' in either then or else
                 val originalCondition = expression.condition ?: return@visitor
                 val originalConditionVariables = usedVariables(originalCondition)
-                val (condition, place, isContextParameter) =
+                val [condition, place, isContextParameter] =
                     when (val elseResult = findArgumentToRaise(singleElseExpression, originalConditionVariables)) {
                         null -> when (val elseResult = findArgumentToRaise(singleThenExpression, originalConditionVariables)) {
                             null -> return@visitor
@@ -146,7 +147,7 @@ class EnsureInspection: AbstractKotlinInspection() {
 
         override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
             val expression = descriptor.psiElement as? KtIfExpression ?: return
-            val (condition, insideRaise, others) = getCondition(expression) ?: return
+            val [condition, insideRaise, others] = getCondition(expression) ?: return
             execute(
                 project,
                 expression,
@@ -162,7 +163,7 @@ class EnsureInspection: AbstractKotlinInspection() {
 
         override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
             val expression = descriptor.psiElement as? KtIfExpression ?: return
-            val (condition, insideRaise, others) = getCondition(expression) ?: return
+            val [condition, insideRaise, others] = getCondition(expression) ?: return
             val equalsNull = condition.negate().findEqualsNull()!!
             execute(
                 project,

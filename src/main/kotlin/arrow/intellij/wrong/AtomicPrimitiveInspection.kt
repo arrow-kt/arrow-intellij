@@ -9,7 +9,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElementVisitor
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
+import org.jetbrains.kotlin.analysis.api.resolution.KaCall
+import org.jetbrains.kotlin.analysis.api.resolution.KaCallableMemberCall
 import org.jetbrains.kotlin.analysis.api.resolution.successfulCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtPsiFactory
+import org.jetbrains.kotlin.psi.KtReferenceExpression
 import org.jetbrains.kotlin.psi.expressionVisitor
 
 class AtomicPrimitiveInspection: AbstractKotlinInspection() {
@@ -36,6 +38,9 @@ class AtomicPrimitiveInspection: AbstractKotlinInspection() {
 
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         expressionVisitor visitor@{ expression ->
+            // only checks accesses and calls
+            if (expression !is KtReferenceExpression) return@visitor
+
             analyze(expression) {
                 val expressionType = expression.expressionType ?: return@visitor
                 if (!isClassTypeFrom(expressionType, ATOMIC_CLASSES)) return@visitor
@@ -46,8 +51,8 @@ class AtomicPrimitiveInspection: AbstractKotlinInspection() {
                 }
                 if (!isPrimitiveWithAtomic(notFlexibleInnerType)) return@visitor
 
-                val call = expression.resolveToCall()?.successfulCallOrNull<KaFunctionCall<*>>() ?: return@visitor
-                val isConstructor = call.symbol is KaConstructorSymbol
+                val call = expression.resolveToCall()?.successfulCallOrNull<KaCall>() ?: return@visitor
+                val isConstructor = (call as? KaCallableMemberCall<*, *>)?.symbol is KaConstructorSymbol
 
                 val smallType = notFlexibleInnerType.symbol?.name?.asString() ?: "??"
                 holder.registerProblem(

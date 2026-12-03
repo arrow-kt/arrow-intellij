@@ -37,13 +37,10 @@ class WithErrorInspection: AbstractKotlinInspection() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         expressionVisitor visitor@{ expr ->
             analyze(expr) {
-                // we should be in Raise context
-                val raiseContexts = raiseContexts(expr)
-                if (raiseContexts.isEmpty()) return@visitor
                 // check depending on the diagnostic type
                 val ndHolder = NonDuplicateProblemsHolder(holder)
                 commonDiagnosticsFor(expr).forEach {
-                    checkWrongReceiver(raiseContexts, expr, it, ndHolder)
+                    checkWrongReceiver(expr, it, ndHolder)
                 }
             }
         }
@@ -53,13 +50,16 @@ class WithErrorInspection: AbstractKotlinInspection() {
 
     @OptIn(KaExperimentalApi::class)
     private fun KaSession.checkWrongReceiver(
-        raiseContexts: List<KaType>,
         expr: KtExpression,
         diagnostic: KaDiagnosticWithPsi<*>,
         holder: NonDuplicateProblemsHolder
     ) {
+        // check potential problems
         if (problematicDiagnostics.none { diagnostic.factoryName.startsWith(it) }) return
         val problematicContext = diagnostic.factoryName == problematicContextDiagnostic
+        // we should be in Raise context
+        val raiseContexts = raiseContexts(expr).ifEmpty { return }
+        // now check the candidate calls
         val call = expr.resolveToCall() ?: return
         for (candidate in call.calls) {
             if (candidate !is KaCallableMemberCall<*, *>) continue

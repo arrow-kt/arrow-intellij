@@ -4,6 +4,7 @@ import com.intellij.icons.AllIcons
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaDiagnosticCheckerFilter
+import org.jetbrains.kotlin.analysis.api.components.KaScopeContext
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
 import org.jetbrains.kotlin.analysis.api.resolution.KaCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaCallableMemberCall
@@ -46,34 +47,38 @@ fun KaSession.isClassTypeFrom(
 
 @OptIn(KaExperimentalApi::class)
 fun KaSession.getReceivers(
-    expression: KtExpression
-): List<KaType> = expression.containingKtFile.scopeContext(expression).implicitValues.map { it.type }
+    expression: KtExpression,
+    scopeContext: KaScopeContext = expression.containingKtFile.scopeContext(expression),
+): List<KaType> = scopeContext.implicitValues.map { it.type }
 
 val RAISE_ID = ClassId.fromString("arrow/core/raise/Raise")
 val RAISE_ACCUMULATE_ID = ClassId.fromString("arrow/core/raise/RaiseAccumulate")
 val COROUTINE_SCOPE_ID = ClassId.fromString("kotlinx/coroutines/CoroutineScope")
 
 fun KaSession.inRaiseContext(
-    expression: KtExpression
-): Boolean = raiseContexts(expression).any()
+    expression: KtExpression,
+    scopeContext: KaScopeContext = expression.containingKtFile.scopeContext(expression),
+): Boolean = raiseContexts(expression, scopeContext).any()
 
 fun KaSession.raiseContexts(
-    expression: KtExpression
-): List<KaType> = getReceivers(expression).filter { isClassId(RAISE_ID, it) }
+    expression: KtExpression,
+    scopeContext: KaScopeContext = expression.containingKtFile.scopeContext(expression),
+): List<KaType> = getReceivers(expression, scopeContext).filter { isClassId(RAISE_ID, it) }
 
 fun KaSession.inRaiseAccumulateContext(
-    expression: KtExpression
-): Boolean = raiseAccumulateContexts(expression).any()
+    expression: KtExpression,
+    scopeContext: KaScopeContext = expression.containingKtFile.scopeContext(expression),
+): Boolean = raiseAccumulateContexts(expression, scopeContext).any()
 
 fun KaSession.raiseAccumulateContexts(
-    expression: KtExpression
-): List<KaType> = getReceivers(expression).filter { isClassId(RAISE_ACCUMULATE_ID, it) }
+    expression: KtExpression,
+    scopeContext: KaScopeContext = expression.containingKtFile.scopeContext(expression),
+): List<KaType> = getReceivers(expression, scopeContext).filter { isClassId(RAISE_ACCUMULATE_ID, it) }
 
 fun KaSession.isClassId(
     classId: ClassId,
     type: KaType?
-): Boolean =
-    type != null && (type.isClassType(classId) || type.allSupertypes.toList().any { it.isClassType(classId) })
+): Boolean = type != null && type.isSubtypeOf(classId)
 
 fun KaSession.isClassId(
     classId: ClassId,

@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.psi.whenExpressionVisitor
 class WhenOnEvalInspection: AbstractKotlinInspection() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         whenExpressionVisitor visitor@{ expression ->
+            val subject = expression.subjectExpression ?: return@visitor
             analyze(expression) {
-                val subject = expression.subjectExpression ?: return@visitor
                 val subjectType = subject.expressionType ?: return@visitor
                 if (EVAL_TYPES.any { subjectType.isClassType(it) }) {
                     holder.registerProblem(
