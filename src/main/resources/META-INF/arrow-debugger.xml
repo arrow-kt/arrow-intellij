@@ -1,0 +1,21 @@
+<!-- Debugger support, only loaded when the Java plugin (and thus the JVM debugger) is available -->
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- 'first' so that they take precedence over the generic Kotlin class renderer -->
+        <debugger.compoundRendererProvider
+                id="arrowEitherRenderer" order="first"
+                implementation="arrow.intellij.debugger.EitherRendererProvider"/>
+        <debugger.compoundRendererProvider
+                id="arrowIorRenderer" order="first"
+                implementation="arrow.intellij.debugger.IorRendererProvider"/>
+        <debugger.compoundRendererProvider
+                id="arrowOptionRenderer" order="first"
+                implementation="arrow.intellij.debugger.OptionRendererProvider"/>
+        <debugger.compoundRendererProvider
+                id="arrowNonEmptyListRenderer" order="first"
+                implementation="arrow.intellij.debugger.NonEmptyListRendererProvider"/>
+        <debugger.compoundRendererProvider
+                id="arrowNonEmptySetRenderer" order="first"
+                implementation="arrow.intellij.debugger.NonEmptySetRendererProvider"/>
+    </extensions>
+</idea-plugin>

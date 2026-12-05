@@ -21,7 +21,8 @@
 <li>Fixes related to <tt>Raise</tt>: missing <tt>bind</tt>, different contexts, idiomatic usage of <tt>ensure</tt>;</li>
 <li>Missing serializers for Arrow Core types;</li>
 <li>Redundant operations on non-empty collections, like <tt>isEmpty</tt> or <tt>firstOrNull</tt>;</li>
-<li>Warn of potentially wrong usages: escaped <tt>Raise</tt>, atomic references with primitive types.
+<li>Warn of potentially wrong usages: escaped <tt>Raise</tt>, atomic references with primitive types;</li>
+<li>Debugger renderers for <tt>Either</tt>, <tt>Ior</tt>, <tt>Option</tt>, <tt>NonEmptyList</tt>, and <tt>NonEmptySet</tt>.</li>
 </ul>
 </p>
     ]]></description>
@@ -31,6 +32,7 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.kotlin</depends>
     <depends>com.github.mr3zee.kotlinPlugins</depends>
+    <depends optional="true" config-file="arrow-debugger.xml">com.intellij.java</depends>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">
         <supportsKotlinPluginMode supportsK2="true" />

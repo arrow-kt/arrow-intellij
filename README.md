@@ -36,6 +36,15 @@ _Related to serialization_:
 
 ![Video of bind](media/bind.gif)
 
+## Debugger
+
+The plug-in provides custom renderers for the JVM debugger for the main types in `arrow-core`:
+
+- `Either`, `Ior`, and `Option` show the variant and the wrapped values, like `Left(1)` or `Both("a", Some(2))`;
+- `NonEmptyList` and `NonEmptySet` are shown as their underlying collection.
+
+Those renderers can be disabled in _Settings_ → _Build, Execution, Deployment_ → _Debugger_ → _Data Views_ → _Java Type Renderers_.
+
 ## Running the development version
 
 Open the project in IntelliJ, or run `./gradlew runIde` from the command line.
