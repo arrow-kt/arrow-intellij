@@ -1,5 +1,6 @@
 package arrow.intellij.gutter
 
+import arrow.intellij.RAISE_ACCUMULATE_ID
 import arrow.intellij.RAISE_ID
 import arrow.intellij.hasContextWithClassId
 import com.intellij.codeInsight.daemon.GutterName
@@ -14,6 +15,7 @@ import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 
 class RaiseGutter: LineMarkerProviderDescriptor() {
     val ICON = IconLoader.getIcon("/icons/predictedException.svg", this::class.java)
+    val ACCUMULATE_ICON = IconLoader.getIcon("/icons/predictedAccumulatedExceptions.svg", this::class.java)
     override fun getName(): @GutterName String = "Gutter icons for Raise"
 
     // everything is collected as a slow marker
@@ -27,12 +29,18 @@ class RaiseGutter: LineMarkerProviderDescriptor() {
         if (element !is KtNameReferenceExpression) return null
         analyze(element) {
             val call = element.resolveToCall()?.successfulFunctionCallOrNull() ?: return null
-            if (!hasContextWithClassId(RAISE_ID, call)) return null
+            // RaiseAccumulate is a subtype of Raise, so it must be checked first
+            val [icon, title] = when {
+                hasContextWithClassId(RAISE_ACCUMULATE_ID, call) ->
+                    ACCUMULATE_ICON to "Accumulating Raise function call '${element.text}'"
+                hasContextWithClassId(RAISE_ID, call) ->
+                    ICON to "Raise function call '${element.text}'"
+                else -> return null
+            }
             val identifier = element.getIdentifier() ?: return null
-            val title = "Raise function call '${element.text}'"
             return LineMarkerInfo(
                 identifier, identifier.textRange,
-                ICON,
+                icon,
                 { title },
                 ResolveOnClickNavigationHandler,
                 GutterIconRenderer.Alignment.LEFT,
