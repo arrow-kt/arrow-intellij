@@ -20,6 +20,7 @@
 <ul>
 <li>Fixes related to <tt>Raise</tt>: missing <tt>bind</tt>, different contexts, idiomatic usage of <tt>ensure</tt>;</li>
 <li>Missing serializers for Arrow Core types;</li>
+<li>Redundant operations on non-empty collections, like <tt>isEmpty</tt> or <tt>firstOrNull</tt>;</li>
 <li>Warn of potentially wrong usages: escaped <tt>Raise</tt>, atomic references with primitive types.
 </ul>
 </p>
@@ -102,6 +103,14 @@
                 groupKey="arrow.group"
                 key="inspection.serializer"
                 implementationClass="arrow.intellij.fix.MissingSerializer"/>
+        <localInspection
+                language="kotlin"
+                enabledByDefault="true"
+                level="WARNING"
+                bundle="messages.Arrow"
+                groupKey="arrow.group"
+                key="inspection.redundantNonEmptyOperations"
+                implementationClass="arrow.intellij.collections.RedundantNonEmptyOperationsInspection"/>
         <codeInsight.lineMarkerProvider
                 language="kotlin"
                 implementationClass="arrow.intellij.gutter.EvalGutter" />

@@ -22,6 +22,10 @@ _Related to `Eval`_:
 - Matching on `Eval` values directly
 - Gutter icons for `later` and `always`
 
+_Related to non-empty collections_:
+
+- Redundant operations which are trivially true, false, not null, or `Some`, like `isEmpty` or `firstOrNull`
+
 _Related to atomics_:
 
 - Incorrect usage of `Atomic` with primitive types
