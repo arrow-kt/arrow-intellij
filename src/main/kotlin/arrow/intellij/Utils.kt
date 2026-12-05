@@ -53,7 +53,21 @@ fun KaSession.getReceivers(
 
 val RAISE_ID = ClassId.fromString("arrow/core/raise/Raise")
 val RAISE_ACCUMULATE_ID = ClassId.fromString("arrow/core/raise/RaiseAccumulate")
-val COROUTINE_SCOPE_ID = ClassId.fromString("kotlinx/coroutines/CoroutineScope")
+/**
+ * Operations which accumulate errors into a [RAISE_ACCUMULATE_ID] context,
+ * instead of short-circuiting the computation.
+ */
+val ACCUMULATING_CALLABLES = setOf(
+    "ensureOrAccumulate",
+    "ensureNotNullOrAccumulate",
+    "bindOrAccumulate",
+    "bindAllOrAccumulate",
+    "bindNelOrAccumulate",
+    "getOrAccumulate",
+    "accumulating",
+)
+
+val COROUTINE_SCOPE_ID =ClassId.fromString("kotlinx/coroutines/CoroutineScope")
 
 fun KaSession.inRaiseContext(
     expression: KtExpression,

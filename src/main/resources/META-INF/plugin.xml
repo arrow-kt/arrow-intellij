@@ -19,6 +19,7 @@
 <p>
 <ul>
 <li>Fixes related to <tt>Raise</tt>: missing <tt>bind</tt>, different contexts, idiomatic usage of <tt>ensure</tt>;</li>
+<li>Inlay hints showing to which <tt>Raise</tt> context errors go when several are available;</li>
 <li>Missing serializers for Arrow Core types;</li>
 <li>Redundant operations on non-empty collections, like <tt>isEmpty</tt> or <tt>firstOrNull</tt>;</li>
 <li>Warn of potentially wrong usages: escaped <tt>Raise</tt>, atomic references with primitive types;</li>
@@ -122,6 +123,30 @@
         <completion.contributor
                 language="kotlin"
                 implementationClass="arrow.intellij.raise.RaiseCompletion" />
+        <codeInsight.declarativeInlayProvider
+                language="kotlin"
+                implementationClass="arrow.intellij.raise.hints.RaiseDestinationHintsProvider"
+                isEnabledByDefault="true"
+                group="OTHER_GROUP"
+                providerId="arrow.raise.destination"
+                bundle="messages.Arrow"
+                nameKey="inlay.raise.destination.name"
+                descriptionKey="inlay.raise.destination.description">
+            <option bundle="messages.Arrow"
+                    optionId="arrow.raise.destination.all"
+                    enabledByDefault="true"
+                    nameKey="inlay.raise.destination.all.name"
+                    descriptionKey="inlay.raise.destination.all.description"/>
+        </codeInsight.declarativeInlayProvider>
+        <codeInsight.declarativeInlayProvider
+                language="kotlin"
+                implementationClass="arrow.intellij.raise.hints.RaiseContextNameHintsProvider"
+                isEnabledByDefault="true"
+                group="OTHER_GROUP"
+                providerId="arrow.raise.contextName"
+                bundle="messages.Arrow"
+                nameKey="inlay.raise.contextName.name"
+                descriptionKey="inlay.raise.contextName.description"/>
         <!-- recommended for the following libraries -->
         <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-atomic" />
         <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-core" />
