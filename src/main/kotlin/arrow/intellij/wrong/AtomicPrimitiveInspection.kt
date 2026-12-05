@@ -1,5 +1,6 @@
 package arrow.intellij.wrong
 
+import arrow.intellij.addImportIfMissing
 import arrow.intellij.isClassTypeFrom
 import com.intellij.codeInspection.LocalQuickFix
 import com.intellij.codeInspection.ProblemDescriptor
@@ -18,10 +19,8 @@ import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaFlexibleType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.symbol
-import org.jetbrains.kotlin.idea.base.psi.imports.addImport
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.inspections.AbstractKotlinInspection
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtReferenceExpression
@@ -71,8 +70,8 @@ class AtomicPrimitiveInspection: AbstractKotlinInspection() {
         override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
             val expression = descriptor.psiElement as? KtCallExpression ?: return
             val factory = KtPsiFactory(project)
-            expression.containingKtFile.addImport(FqName("arrow.atomic.Atomic$typeName"))
             val argument = expression.valueArguments.singleOrNull() ?: return
+            expression.containingKtFile.addImportIfMissing("arrow.atomic.Atomic$typeName")
             val newExpression = factory.createExpression("Atomic${typeName}(${argument.text})")
             expression.replace(newExpression)
         }

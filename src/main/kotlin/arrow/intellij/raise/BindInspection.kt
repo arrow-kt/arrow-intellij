@@ -22,7 +22,10 @@ import org.jetbrains.kotlin.analysis.api.resolution.KaReceiverValue
 import org.jetbrains.kotlin.analysis.api.resolution.calls
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.inspections.AbstractKotlinInspection
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.expressionVisitor
 
@@ -49,11 +52,28 @@ class BindInspection: AbstractKotlinInspection() {
         // we should be in Raise context
         if (!inRaiseContext(expression)) return
 
+        // the mismatch may be reported on the declaration or the assignment,
+        // but the expression which may need the 'bind' is the value assigned
+        val target = expression.assignedExpression() ?: expression
+
         // check twice, as different options give better results
         // since we use a NonDuplicateProblemsHolder, we get no duplicates
-        checkActualExpected(expression, expression.expressionType, expression.expectedType, holder)
-        if (diagnostic is KaFirDiagnostic.TypeMismatch) // only works on FIR
-            checkActualExpected(expression, diagnostic.actualType, diagnostic.expectedType, holder)
+        checkActualExpected(target, target.expressionType, target.expectedType, holder)
+        when (diagnostic) { // only works on FIR
+            is KaFirDiagnostic.TypeMismatch ->
+                checkActualExpected(target, diagnostic.actualType, diagnostic.expectedType, holder)
+            is KaFirDiagnostic.InitializerTypeMismatch ->
+                checkActualExpected(target, diagnostic.actualType, diagnostic.expectedType, holder)
+            is KaFirDiagnostic.AssignmentTypeMismatch ->
+                checkActualExpected(target, diagnostic.actualType, diagnostic.expectedType, holder)
+            else -> { }
+        }
+    }
+
+    private fun KtExpression.assignedExpression(): KtExpression? = when (this) {
+        is KtProperty -> initializer
+        is KtBinaryExpression -> if (operationToken == KtTokens.EQ) right else null
+        else -> null
     }
 
     private fun KaSession.checkNoneApplicable(

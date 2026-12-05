@@ -13,7 +13,16 @@ context(raise: Raise<Error>)
 inline fun <Error> ensure(condition: Boolean, error: () -> Error) { }
 
 context(raise: Raise<Error>)
+inline fun <Error, B : Any> ensureNotNull(value: B?, error: () -> Error): B = null!!
+
+context(raise: Raise<Error>)
 fun <Error, A> Either<Error, A>.bind(): A = null!!
+
+context(raise: Raise<Error>)
+inline fun <Error, OtherError, A> withError(
+    transform: (OtherError) -> Error,
+    block: context(Raise<OtherError>) () -> A,
+): A = null!!
 
 context(raise: Raise<NonEmptyList<Error>>)
 inline fun <Error, A, B> Iterable<A>.mapOrAccumulate(

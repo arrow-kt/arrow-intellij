@@ -10,6 +10,7 @@ interface Raise<in Error> {
         is Either.Left -> raise(value)
         is Either.Right -> value
     }
+    fun <A> Iterable<Either<Error, A>>.bindAll(): List<A> = null!!
 }
 
 open class RaiseAccumulate<Error>(val raise: Raise<NonEmptyList<Error>>) : Raise<Error> {
