@@ -33,7 +33,7 @@ class AtomicPrimitiveInspection: AbstractKotlinInspection() {
     )
 
     fun KaSession.isPrimitiveWithAtomic(type: KaType): Boolean =
-        type.isIntType || type.isBooleanType || type.isFloatType
+        type.isIntType || type.isBooleanType || type.isLongType
 
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor =
         expressionVisitor visitor@{ expression ->
