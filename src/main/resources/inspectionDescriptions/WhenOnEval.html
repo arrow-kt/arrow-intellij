@@ -1,0 +1,30 @@
+<html>
+<body>
+<p>
+Reports <code>when</code> expressions whose subject is an <code>Eval</code> value.
+</p>
+<!-- tooltip end -->
+<p>
+The subclasses of <code>Eval</code> describe evaluation strategies and the chain of operations, not results.
+Matching on them doesn't evaluate the computation, and the result depends on internal details of how the value was built.
+Call <code>value()</code> to get the result, or use operations like <code>map</code> and <code>flatMap</code>.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+fun describe(e: Eval&lt;Int&gt;): String = when (e) {
+  is Eval.Now -&gt; "already computed"
+  else -&gt; "not computed"
+}
+</code></pre>
+<p>Use the evaluated value instead:</p>
+<pre><code>
+fun describe(e: Eval&lt;Int&gt;): String = when (e.value()) {
+  0 -&gt; "zero"
+  else -&gt; "non-zero"
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/collections-functions/eval/">Eval</a>.
+</p>
+</body>
+</html>

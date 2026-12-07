@@ -5,13 +5,14 @@ Different helpers related to [Arrow](https://arrow-kt.io/) libraries.
 <a href="https://plugins.jetbrains.com/plugin/24550-arrow"><img height="48px" src="media/marketplace.png" /></a>
 
 
-## Inspections
+## Inspections and hints
 
-This is a list of implemented and planned inspections.
+This is a list of provided inspections and hints.
 When possible, the plug-in also offers a fix for the problem.
 
 _Related to `Raise`_:
 
+- References to the `Raise` context for an operation, when potentially ambiguous
 - Missing `bind` and `bindAll`
 - Different contexts, and missing `withError`
 - Idiomatic usage of `ensure` and `ensureNotNull`
@@ -24,7 +25,7 @@ _Related to `Eval`_:
 
 _Related to non-empty collections_:
 
-- Redundant operations which are trivially true, false, not null, or `Some`, like `isEmpty` or `firstOrNull`
+- Redundant operations or checks, like `isEmpty` or `firstOrNull`
 
 _Related to atomics_:
 

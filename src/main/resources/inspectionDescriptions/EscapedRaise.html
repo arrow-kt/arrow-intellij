@@ -1,0 +1,34 @@
+<html>
+<body>
+<p>
+Reports lambdas that use the surrounding <code>Raise</code> context and are passed to a function that may run them
+after the <code>Raise</code> block has finished.
+</p>
+<!-- tooltip end -->
+<p>
+A <code>Raise</code> context is only valid while its block is running.
+If a lambda that calls <code>raise</code> (or <code>bind</code>, <code>ensure</code>, and similar) is stored or run lazily,
+the error may be raised after the block has finished, and an exception is thrown instead of returning a typed error.
+</p>
+<p>
+Calls to inline functions, functions with a <code>callsInPlace</code> contract, and functions whose parameter
+takes its own <code>Raise</code> context are not reported.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+fun positive(xs: List&lt;Int&gt;): Either&lt;String, Sequence&lt;Int&gt;&gt; = either {
+  // 'Sequence.map' is lazy, so 'raise' runs after 'either' has finished
+  xs.asSequence().map { if (it &lt; 0) raise("negative") else it }
+}
+</code></pre>
+<p>Run the lambda inside the <code>Raise</code> block instead, for example, using the eager <code>List.map</code>:</p>
+<pre><code>
+fun positive(xs: List&lt;Int&gt;): Either&lt;String, List&lt;Int&gt;&gt; = either {
+  xs.map { if (it &lt; 0) raise("negative") else it }
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/typed-errors/working-with-typed-errors/">Working with typed errors</a>.
+</p>
+</body>
+</html>

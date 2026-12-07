@@ -1,0 +1,35 @@
+<html>
+<body>
+<p>
+Reports <code>if</code> expressions with a branch that only calls <code>raise</code>, which can be written
+using <code>ensure</code> or <code>ensureNotNull</code>.
+</p>
+<!-- tooltip end -->
+<p>
+<code>ensure(condition) { error }</code> raises <code>error</code> when <code>condition</code> is false.
+<code>ensureNotNull(value) { error }</code> raises <code>error</code> when <code>value</code> is <code>null</code>,
+and smart-casts <code>value</code> to a non-nullable type afterward.
+</p>
+<p>
+The quick-fix replaces the <code>if</code> expression with a call to <code>ensure</code> or <code>ensureNotNull</code>,
+negating the condition if needed. The statements in the other branch are moved after the call.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+fun Raise&lt;UserProblem&gt;.validate(name: String?, age: Int) {
+  if (age &lt; 0) raise(UserProblem.NegativeAge(age))
+  if (name == null) raise(UserProblem.MissingName)
+}
+</code></pre>
+<p>After the quick-fixes are applied:</p>
+<pre><code>
+fun Raise&lt;UserProblem&gt;.validate(name: String?, age: Int) {
+  ensure(age &gt;= 0) { UserProblem.NegativeAge(age) }
+  ensureNotNull(name) { UserProblem.MissingName }
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/typed-errors/working-with-typed-errors/#from-logical-failures">Raising errors from logical failures</a>.
+</p>
+</body>
+</html>

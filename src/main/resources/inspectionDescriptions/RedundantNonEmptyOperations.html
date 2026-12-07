@@ -1,0 +1,40 @@
+<html>
+<body>
+<p>
+Reports operations on non-empty collections, like <code>NonEmptyList</code> or <code>NonEmptySet</code>,
+whose result is always the same.
+</p>
+<!-- tooltip end -->
+<p>The following operations are reported when called without a predicate:</p>
+<ul>
+  <li><code>isEmpty()</code> and <code>none()</code> are always <code>false</code>;</li>
+  <li><code>isNotEmpty()</code> and <code>any()</code> are always <code>true</code>;</li>
+  <li><code>firstOrNull()</code> and <code>lastOrNull()</code> never return <code>null</code>;</li>
+  <li><code>firstOrNone()</code> and <code>lastOrNone()</code> always return <code>Some</code>.</li>
+</ul>
+<p>The quick-fixes:</p>
+<ul>
+  <li>replace <code>firstOrNull()</code> and <code>lastOrNull()</code> with <code>first()</code> and <code>last()</code>;</li>
+  <li>replace <code>firstOrNone()</code> and <code>lastOrNone()</code> with <code>first().some()</code> and <code>last().some()</code>;</li>
+  <li>replace checks with <code>true</code> or <code>false</code>, only when the receiver is a variable or <code>this</code>,
+    so no side effects are lost.</li>
+</ul>
+<p><b>Example:</b></p>
+<pre><code>
+fun process(items: NonEmptyList&lt;Int&gt;): Int {
+  if (items.isEmpty()) return 0
+  return items.firstOrNull() ?: 0
+}
+</code></pre>
+<p>After the quick-fixes are applied:</p>
+<pre><code>
+fun process(items: NonEmptyList&lt;Int&gt;): Int {
+  if (false) return 0
+  return items.first() ?: 0
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/collections-functions/non-empty/">Non-empty collections</a>.
+</p>
+</body>
+</html>

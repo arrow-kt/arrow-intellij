@@ -1,0 +1,36 @@
+<html>
+<body>
+<p>
+Reports properties of <code>@Serializable</code> classes whose type is an Arrow Core type
+(<code>Either</code>, <code>Ior</code>, <code>Option</code>, <code>NonEmptyList</code>, <code>NonEmptySet</code>, or <code>Validated</code>)
+without a registered serializer.
+</p>
+<!-- tooltip end -->
+<p>
+Serializers for these types are provided by the <code>arrow-core-serialization</code> library,
+but they need to be registered.
+</p>
+<p>
+The quick-fix adds a <code>@file:UseSerializers</code> annotation with the corresponding serializer
+and the required imports.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+@Serializable
+data class Response(val result: Either&lt;String, Int&gt;)
+</code></pre>
+<p>After the quick-fix is applied:</p>
+<pre><code>
+@file:UseSerializers(EitherSerializer::class)
+
+import arrow.core.serialization.EitherSerializer
+import kotlinx.serialization.UseSerializers
+
+@Serializable
+data class Response(val result: Either&lt;String, Int&gt;)
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/quickstart/setup/serialization/#kotlinxserialization">Serialization setup</a>.
+</p>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<html>
+<body>
+<p>
+Reports operations inside a <code>Raise</code> context that raise or bind an error type
+not compatible with any of the available <code>Raise</code> contexts.
+</p>
+<!-- tooltip end -->
+<p>
+A <code>Raise&lt;E&gt;</code> context can only take errors of type <code>E</code> or its subtypes.
+To use a computation with a different error type, transform its error with <code>withError</code>.
+</p>
+<p>
+The quick-fix wraps the operation in a call to <code>withError</code>, leaving the caret in the
+transformation lambda so you can write how to convert the error.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+val stringError: Either&lt;String, Boolean&gt; = "problem".left()
+
+val intError: Either&lt;Int, Boolean&gt; = either {
+  stringError.bind()
+}
+</code></pre>
+<p>After the quick-fix is applied and the transformation is written:</p>
+<pre><code>
+val stringError: Either&lt;String, Boolean&gt; = "problem".left()
+
+val intError: Either&lt;Int, Boolean&gt; = either {
+  withError({ it.length }) { stringError.bind() }
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/typed-errors/working-with-typed-errors/#transforming-errors">Transforming errors</a>.
+</p>
+</body>
+</html>

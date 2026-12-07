@@ -1,0 +1,36 @@
+<html>
+<body>
+<p>
+Reports <code>Either</code>, <code>Option</code>, and other bindable values used inside a <code>Raise</code> context
+where the underlying value is expected, which usually means a call to <code>bind()</code> or <code>bindAll()</code> is missing.
+</p>
+<!-- tooltip end -->
+<p>
+Inside a <code>Raise</code> block (like <code>either { }</code> or <code>option { }</code>), calling <code>bind()</code>
+extracts the successful value, or short-circuits the computation with the error.
+For collections of bindable values, <code>bindAll()</code> does the same for every element.
+</p>
+<p>The quick-fix adds the missing call to <code>bind()</code> or <code>bindAll()</code>.</p>
+<p><b>Example:</b></p>
+<pre><code>
+fun findUser(id: Int): Either&lt;UserNotFound, User&gt; = TODO()
+
+fun userName(id: Int): Either&lt;UserNotFound, String&gt; = either {
+  val user: User = findUser(id)
+  user.name
+}
+</code></pre>
+<p>After the quick-fix is applied:</p>
+<pre><code>
+fun findUser(id: Int): Either&lt;UserNotFound, User&gt; = TODO()
+
+fun userName(id: Int): Either&lt;UserNotFound, String&gt; = either {
+  val user: User = findUser(id).bind()
+  user.name
+}
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/typed-errors/working-with-typed-errors/">Working with typed errors</a>.
+</p>
+</body>
+</html>

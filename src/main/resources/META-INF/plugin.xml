@@ -18,12 +18,12 @@
 
 <p>
 <ul>
-<li>Fixes related to <tt>Raise</tt>: missing <tt>bind</tt>, different contexts, idiomatic usage of <tt>ensure</tt>;</li>
 <li>Inlay hints showing to which <tt>Raise</tt> context errors go when several are available;</li>
-<li>Missing serializers for Arrow Core types;</li>
+<li>Fixes related to <tt>Raise</tt>: missing <tt>bind</tt>, different contexts, idiomatic usage of <tt>ensure</tt>;</li>
 <li>Redundant operations on non-empty collections, like <tt>isEmpty</tt> or <tt>firstOrNull</tt>;</li>
 <li>Warn of potentially wrong usages: escaped <tt>Raise</tt>, atomic references with primitive types;</li>
-<li>Debugger renderers for <tt>Either</tt>, <tt>Ior</tt>, <tt>Option</tt>, <tt>NonEmptyList</tt>, and <tt>NonEmptySet</tt>.</li>
+<li>Missing serializers for Arrow Core types;</li>
+<li>Debugger renderers for core classes, such as <tt>Either</tt> and <tt>NonEmptyList</tt>.</li>
 </ul>
 </p>
     ]]></description>
@@ -152,5 +152,8 @@
         <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-core" />
         <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-core-high-arity" />
         <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-eval" />
+        <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-optics" />
+        <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-fx-coroutines" />
+        <dependencySupport kind="java" coordinate="io.arrow-kt:arrow-resilience" />
     </extensions>
 </idea-plugin>

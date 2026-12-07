@@ -1,0 +1,26 @@
+<html>
+<body>
+<p>
+Reports <code>arrow.atomic.Atomic</code> and <code>java.util.concurrent.atomic.AtomicReference</code>
+holding a primitive type such as <code>Int</code> or <code>Boolean</code>.
+</p>
+<!-- tooltip end -->
+<p>
+Atomic references compare values by identity, but primitive values are boxed in generic types, so operations like
+<code>compareAndSet</code> may fail unexpectedly, especially in Kotlin/Native.
+Use the specialized types like <code>AtomicInt</code> or <code>AtomicBoolean</code> instead.
+</p>
+<p>When the atomic reference is created with a constructor call, the quick-fix replaces it with the specialized type.</p>
+<p><b>Example:</b></p>
+<pre><code>
+val counter = Atomic(0)
+</code></pre>
+<p>After the quick-fix is applied:</p>
+<pre><code>
+val counter = AtomicInt(0)
+</code></pre>
+<p>
+See also: <a href="https://arrow-kt.io/learn/coroutines/concurrency-primitives/#atomic">Atomic</a>.
+</p>
+</body>
+</html>

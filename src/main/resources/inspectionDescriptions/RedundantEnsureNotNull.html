@@ -1,0 +1,28 @@
+<html>
+<body>
+<p>
+Reports calls to <code>ensureNotNull</code> whose argument has a non-nullable type.
+</p>
+<!-- tooltip end -->
+<p>
+Since the argument can never be <code>null</code>, the call never raises an error.
+</p>
+<p>
+The quick-fix removes the call. If the result of the call is used, the call is replaced with its argument.
+</p>
+<p><b>Example:</b></p>
+<pre><code>
+fun Raise&lt;UserProblem&gt;.greet(name: String): String {
+  val checked = ensureNotNull(name) { UserProblem.MissingName }
+  return "Hello, $checked"
+}
+</code></pre>
+<p>After the quick-fix is applied:</p>
+<pre><code>
+fun Raise&lt;UserProblem&gt;.greet(name: String): String {
+  val checked = name
+  return "Hello, $checked"
+}
+</code></pre>
+</body>
+</html>
